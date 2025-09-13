@@ -37,18 +37,21 @@
         .file-input {
             width: 100%;
             padding: 15px;
-            background: #007AFF;
-            color: white;
-            border: none;
-            border-radius: 12px;
             font-size: 16px;
             margin-bottom: 15px;
-            cursor: pointer;
-            -webkit-appearance: none;
+            border: 2px solid #007AFF;
+            border-radius: 12px;
+            background: white;
         }
 
         .file-input::-webkit-file-upload-button {
-            display: none;
+            background: #007AFF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 14px;
+            margin-right: 10px;
         }
 
         .random-button {
@@ -140,6 +143,7 @@
             if (!files || files.length === 0) return;
             
             info.textContent = '正在加载图片...';
+            input.title = `已选择 ${files.length} 张图片`;
             let loadedCount = 0;
             
             Array.from(files).forEach(file => {
