@@ -137,13 +137,18 @@
         }
         
         input.addEventListener('change', function(e) {
-            reset(); // 先重置
-            
             const files = e.target.files;
-            if (!files || files.length === 0) return;
+            if (!files || files.length === 0) {
+                reset();
+                return;
+            }
             
+            // 立即更新显示文字
+            input.setAttribute('data-text', `${files.length}张照片`);
+            
+            // 重置图片数组并开始加载
+            images = [];
             info.textContent = '正在加载图片...';
-            input.title = `已选择 ${files.length} 张图片`;
             let loadedCount = 0;
             
             Array.from(files).forEach(file => {
