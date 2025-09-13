@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="随机选图">
     <title>随机图片选择器</title>
     <style>
         * {
@@ -15,22 +13,18 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
         }
 
         .container {
             max-width: 400px;
-            width: 100%;
+            margin: 0 auto;
             background: rgba(255, 255, 255, 0.95);
             border-radius: 20px;
             padding: 30px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
             text-align: center;
         }
 
@@ -38,31 +32,9 @@
             color: #333;
             margin-bottom: 30px;
             font-size: 24px;
-            font-weight: 600;
-        }
-
-        .upload-section {
-            margin-bottom: 30px;
-        }
-
-        .file-input-wrapper {
-            position: relative;
-            display: inline-block;
-            width: 100%;
         }
 
         .file-input {
-            position: absolute;
-            opacity: 0;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-        }
-
-        .file-input-button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
             width: 100%;
             padding: 15px;
             background: #007AFF;
@@ -70,23 +42,13 @@
             border: none;
             border-radius: 12px;
             font-size: 16px;
-            font-weight: 500;
+            margin-bottom: 15px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
             -webkit-appearance: none;
-            -webkit-tap-highlight-color: transparent;
         }
 
-        .file-input-button:hover {
-            background: #0056CC;
-            transform: translateY(-2px);
-        }
-
-        .image-count {
-            margin-top: 15px;
-            color: #666;
-            font-size: 14px;
+        .file-input::-webkit-file-upload-button {
+            display: none;
         }
 
         .random-button {
@@ -99,56 +61,38 @@
             font-size: 18px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s ease;
             margin-bottom: 30px;
-        }
-
-        .random-button:hover {
-            background: #28A745;
-            transform: translateY(-2px);
         }
 
         .random-button:disabled {
             background: #ccc;
-            cursor: not-allowed;
-            transform: none;
         }
 
-        .result-section {
+        .info {
+            margin: 15px 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .result {
             min-height: 300px;
             display: flex;
             align-items: center;
             justify-content: center;
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 20px;
         }
 
-        .result-image {
+        .result img {
             max-width: 100%;
-            max-height: 300px;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            animation: fadeIn 0.5s ease-in-out;
+            max-height: 280px;
+            border-radius: 8px;
         }
 
         .placeholder {
             color: #999;
-            font-size: 16px;
-            line-height: 1.5;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.9);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        .icon {
-            margin-right: 8px;
-            font-size: 18px;
+            text-align: center;
         }
     </style>
 </head>
@@ -156,85 +100,74 @@
     <div class="container">
         <h1>🎲 随机图片选择器</h1>
         
-        <div class="upload-section">
-            <div class="file-input-wrapper">
-                <input type="file" id="imageInput" class="file-input" multiple accept="image/*">
-                <button class="file-input-button">
-                    <span class="icon">📷</span>
-                    选择图片
-                </button>
-            </div>
-            <div class="image-count" id="imageCount">还未选择图片</div>
-        </div>
-
-        <button class="random-button" id="randomButton" disabled>
-            <span class="icon">🎯</span>
-            随机选择
+        <input type="file" 
+               id="imageInput" 
+               class="file-input" 
+               multiple 
+               accept="image/*">
+        
+        <div class="info" id="info">请选择图片</div>
+        
+        <button class="random-button" id="randomBtn" disabled>
+            🎯 随机选择
         </button>
-
-        <div class="result-section">
-            <div class="placeholder" id="resultArea">
-                请先选择多张图片，然后点击"随机选择"按钮
-            </div>
+        
+        <div class="result" id="result">
+            <div class="placeholder">选择图片后点击随机选择</div>
         </div>
     </div>
 
     <script>
-        let selectedImages = [];
+        let images = [];
         
-        const imageInput = document.getElementById('imageInput');
-        const imageCount = document.getElementById('imageCount');
-        const randomButton = document.getElementById('randomButton');
-        const resultArea = document.getElementById('resultArea');
-
-        imageInput.addEventListener('change', function(event) {
-            const files = Array.from(event.target.files);
-            selectedImages = [];
+        const input = document.getElementById('imageInput');
+        const info = document.getElementById('info');
+        const btn = document.getElementById('randomBtn');
+        const result = document.getElementById('result');
+        
+        // 重置函数
+        function reset() {
+            images = [];
+            info.textContent = '请选择图片';
+            btn.disabled = true;
+            result.innerHTML = '<div class="placeholder">选择图片后点击随机选择</div>';
+        }
+        
+        input.addEventListener('change', function(e) {
+            reset(); // 先重置
             
-            // 读取所有选中的图片
-            files.forEach(file => {
-                if (file.type.startsWith('image/')) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        selectedImages.push({
-                            name: file.name,
-                            data: e.target.result
-                        });
-                        
-                        updateUI();
-                    };
-                    reader.readAsDataURL(file);
-                }
+            const files = e.target.files;
+            if (!files || files.length === 0) return;
+            
+            info.textContent = '正在加载图片...';
+            let loadedCount = 0;
+            
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    images.push(event.target.result);
+                    loadedCount++;
+                    
+                    info.textContent = `已加载 ${loadedCount} 张图片`;
+                    btn.disabled = false;
+                };
+                reader.readAsDataURL(file);
             });
         });
-
-        function updateUI() {
-            const count = selectedImages.length;
+        
+        btn.addEventListener('click', function() {
+            if (images.length === 0) return;
             
-            if (count === 0) {
-                imageCount.textContent = '还未选择图片';
-                randomButton.disabled = true;
-            } else {
-                imageCount.textContent = `已选择 ${count} 张图片`;
-                randomButton.disabled = false;
-            }
-        }
-
-        randomButton.addEventListener('click', function() {
-            if (selectedImages.length === 0) return;
+            const randomIndex = Math.floor(Math.random() * images.length);
+            const selectedImage = images[randomIndex];
             
-            // 随机选择一张图片
-            const randomIndex = Math.floor(Math.random() * selectedImages.length);
-            const selectedImage = selectedImages[randomIndex];
-            
-            // 显示结果
-            resultArea.innerHTML = `
-                <img src="${selectedImage.data}" alt="${selectedImage.name}" class="result-image">
-            `;
+            result.innerHTML = `<img src="${selectedImage}" alt="随机选中的图片">`;
         });
-
-        // 初始化UI
-        updateUI();
+        
+        // 页面加载完成后重置
+        window.addEventListener('load', reset);
     </script>
 </body>
 </html>
